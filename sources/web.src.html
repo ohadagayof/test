@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>כותבים בציר</title>
+<meta name="claude:search" content="A Hebrew text-to-image maker for the hand-drawn Tzir font. A person types text, picks the solid or outlined style, colours, a photo background and a shape such as story, square or sticker, and saves a PNG. Bold yellow page with black controls and a live preview. Also: font tester, lettering generator, sticker maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&display=swap">
+<style>
+@font-face{font-family:"Tzir Line";src:url(data:font/woff2;base64,@@LINE@@) format("woff2")}
+@font-face{font-family:"Tzir Solid";src:url(data:font/woff2;base64,@@SOLID@@) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1b1806);--ink:light-dark(#141206,#ffe06a);--field:light-dark(#fff,#2c270c);--stage:light-dark(#f0be00,#0f0d03)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding:48vh 0 110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:auto;display:grid}
+.stage{position:sticky;top:0;z-index:1;background:var(--stage);padding:12px 16px;height:46vh;height:46svh;display:grid;place-items:center}
+.stage img{max-width:100%;max-height:calc(46vh - 24px);max-height:calc(46svh - 24px);display:block}
+.stage img.clear{background:repeating-conic-gradient(#bbb 0 25%,#eee 0 50%) 0 0/20px 20px}
+form{padding:18px 16px 110px;display:grid;gap:18px}
+h1{font:400 clamp(27px,8vw,38px)/1.15 "Tzir Solid",Rubik,sans-serif;margin:0}
+fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:600;padding:0;margin-bottom:6px;display:block}
+textarea{width:100%;font:inherit;font-size:18px;color:inherit;background:var(--field);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;resize:vertical;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row label,button,.file{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;border:2px solid var(--ink);border-radius:10px;cursor:pointer;font:600 16px/1.2 Rubik,Arial,sans-serif;background:none;color:inherit;position:relative}
+.row input[type=radio],.file input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.row label:has(:checked){background:var(--ink);color:var(--bg)}
+.row label:has(:focus-visible),button:focus-visible,.file:has(:focus-visible),textarea:focus-visible,input:focus-visible{outline:3px solid #1f3dff;outline-offset:2px}
+.sw button{width:48px;height:48px;padding:0;font:400 26px/1 "Tzir Solid"}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.pick{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}.pick label{display:flex;align-items:center;gap:8px;min-height:44px}
+input[type=color]{width:52px;height:44px;padding:2px;border:2px solid var(--ink);border-radius:10px;background:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
+p{margin:0;font-size:15px}
+.save{position:fixed;inset:auto 0 0;z-index:2;background:var(--bg);padding:10px 16px 14px;border-top:2px solid var(--ink)}
+.save button{width:100%;min-height:54px;background:var(--ink);color:var(--bg);font-size:19px}
+.save p{text-align:center;margin-top:6px}.save p:empty,[hidden]{display:none!important}
+@media(min-width:900px){html{scroll-padding:0}main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:100vh}.stage{height:100vh}.stage img{max-height:calc(100vh - 60px)}form{padding:32px 32px 40px;align-content:start}.save{position:static;padding:0;border:0}}
+</style></head><body>
+<main>
+<div class="stage"><img id="out" alt="תצוגה מקדימה של הטקסט בפונט"></div>
+<form id="f">
+<h1>כותבים בפונט שלי</h1>
+<div><label class="lab" for="text">מה לכתוב?</label><textarea id="text" rows="2" maxlength="300"></textarea></div>
+<fieldset><legend>סגנון</legend><div class="row" id="style"></div></fieldset>
+<fieldset><legend>צורה</legend><div class="row" id="shape"></div></fieldset>
+<fieldset><legend>צבעים</legend><div class="row sw" id="sw"></div>
+<div class="pick"><label>אותיות <input type="color" id="ink"></label><label id="bgl">רקע <input type="color" id="bg"></label></div></fieldset>
+<div id="ph"><span class="lab">תמונת רקע</span><div class="row"><span class="file"><span id="fl">בחירת תמונה</span><input type="file" id="photo" accept="image/*" aria-label="בחירת תמונת רקע"></span><button type="button" id="nophoto" hidden>הסרת התמונה</button></div></div>
+<div><label class="lab" for="size">גודל האותיות</label><input type="range" id="size" min="30" max="100"></div>
+<p id="miss" hidden>ספרות, אנגלית וניקוד אינם קיימים בפונט, ולכן יופיעו באותיות רגילות.</p>
+<div class="save"><button type="button" id="save">שמירת התמונה</button><p id="msg" role="status"></p></div>
+</form></main>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='tzir-maker';
+const styles={Solid:'מלא',Line:'קו מתאר'};
+const shapes={story:['סטורי',1080,1920],square:['ריבוע',1080,1080],wide:['רוחב',1600,900],sticker:['מדבקה שקופה',1400,1400]};
+const pairs=[['#141206','#ffffff'],['#ffffff','#141206'],['#141206','#ffd21f'],['#ffffff','#1f3dff'],['#ffffff','#e2231a'],['#8a0f2e','#ffb3d1'],['#ffd21f','#0b6b4a']];
+let s={text:'שלום עולם!',style:'Solid',shape:'square',ink:'#ffffff',bg:'#1f3dff',size:90},photo=null,dl=null,blob=null,timer;
+const radios=(id,o)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<label><input type="radio" name="${id}" id="${id}-${k}" value="${k}">${Array.isArray(v)?v[0]:v}</label>`).join('');
+radios('style',styles);radios('shape',shapes);
+$('sw').innerHTML=pairs.map(([i,b],n)=>`<button type="button" data-n="${n}" style="color:${i};background:${b}" aria-label="צבעים ${n+1}">א</button>`).join('');
+
+function wrap(x,text,w){
+  const out=[];
+  for(const para of text.split('\n')){
+    let line='';
+    for(const word of para.split(/\s+/).filter(Boolean)){
+      const t=line?line+' '+word:word;
+      if(line&&x.measureText(t).width>w){out.push(line);line=word}else line=t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function draw(){
+  const [,W,H]=shapes[s.shape],st=s.shape==='sticker',c=document.createElement('canvas'),x=c.getContext('2d');
+  c.width=W;c.height=H;
+  const text=s.text.trim()||'א',pad=st?20:W*.08,w=W-2*pad,h=H-2*pad;
+  const font=z=>{x.font=`${z}px "Tzir ${s.style}",Arial,sans-serif`;x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic'};
+  let lo=10,hi=900,L;
+  while(hi-lo>1){const m=(lo+hi)>>1;font(m);L=wrap(x,text,w);
+    L.length*m*1.25<=h&&L.every(l=>x.measureText(l).width<=w)?lo=m:hi=m}
+  const z=lo*s.size/100;font(z);L=wrap(x,text,w);
+  const M=L.map(l=>x.measureText(l)),lh=z*1.25;
+  const top=Math.min(...M.map((m,i)=>i*lh-m.actualBoundingBoxAscent)),bot=Math.max(...M.map((m,i)=>i*lh+m.actualBoundingBoxDescent));
+  if(st){
+    const tw=Math.max(...M.map(m=>m.width));
+    c.width=Math.ceil(tw+2*pad);c.height=Math.ceil(bot-top+2*pad);font(z);
+  }else if(photo){
+    const k=Math.max(W/photo.width,H/photo.height),pw=photo.width*k,ph=photo.height*k;
+    x.drawImage(photo,(W-pw)/2,(H-ph)/2,pw,ph);
+  }else{x.fillStyle=s.bg;x.fillRect(0,0,W,H)}
+  x.fillStyle=s.ink;
+  const y=(c.height-(bot-top))/2-top;
+  L.forEach((l,i)=>x.fillText(l,c.width/2,y+i*lh));
+  $('out').src=c.toDataURL('image/png');$('out').className=st?'clear':'';
+  c.toBlob(b=>blob=b,'image/png');
+}
+function show(){
+  $('style-'+s.style).checked=$('shape-'+s.shape).checked=true;
+  $('ink').value=s.ink;$('bg').value=s.bg;$('size').value=s.size;
+  const st=s.shape==='sticker';
+  $('bgl').hidden=st||!!photo;$('ph').hidden=st;$('nophoto').hidden=!photo;$('fl').textContent=photo?'החלפת תמונה':'בחירת תמונה';
+  $('miss').hidden=!/[0-9a-z\u0591-\u05bd\u05bf-\u05c7]/i.test(s.text);
+  $('sw').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',pairs[n][0]===s.ink&&pairs[n][1]===s.bg));
+  $('msg').textContent='';
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+  clearTimeout(timer);timer=setTimeout(draw,60);
+}
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('input',e=>{
+  const t=e.target;if(t.type==='file')return;
+  if(t.type==='radio')s[t.name]=t.value;else s[t.id]=t.id==='size'?+t.value:t.value;
+  show();
+});
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b){[s.ink,s.bg]=pairs[b.dataset.n];show()}});
+$('photo').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;
+  const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{photo=im;show()};
+  im.onerror=()=>{URL.revokeObjectURL(u);$('msg').textContent='לא הצלחתי לפתוח את התמונה. כדאי לנסות קובץ JPG או PNG.'};
+  im.src=u;e.target.value='';
+});
+$('nophoto').addEventListener('click',()=>{photo=null;show()});
+const hold='לחיצה ארוכה על התמונה למעלה, ואז "הורדת תמונה" או "שיתוף תמונה".';
+$('save').addEventListener('click',async()=>{
+  if(!dl||!blob){$('msg').textContent=hold;return}
+  try{await dl.save({filename:'tzir.png',data:blob});$('msg').textContent='אם לא מופיעה בקשת אישור, התמונה בתיקיית ההורדות.'}
+  catch(e){$('msg').textContent=e?.code==='declined'?'התמונה לא נשמרה.':'השמירה לא עובדת כאן. אפשר לפתוח את הדף ב־Chrome, או: '+hold}
+});
+async function start(d){
+  if(d&&d.s)s={...s,...d.s};else try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+  if(!styles[s.style])s.style='Solid';if(!shapes[s.shape])s.shape='square';
+  $('text').value=s.text;
+  await Promise.all(['Line','Solid'].map(n=>document.fonts.load(`40px "Tzir ${n}"`,'א'))).catch(()=>{});
+  show();
+}
+const hot=window.claude?.hot;
+hot?.snapshot(()=>({s}));
+hot?.ready?hot.ready(start):start(hot?.data);
+window.claude?.use?.('downloads').then(v=>dl=v,()=>{});
+}
+</script></body></html>
