@@ -100,10 +100,10 @@ G['yod'] = letter('yod', height=450, bottom=250)
 G['lamed'] = letter('lamed', height=850)
 G['qof'] = letter('qof', height=850, bottom=-150)
 
-# same het, turned so that its opening faces down (stylistic set 1)
-b, (hx, hy) = G['het']; q = Path(); 
+# het is flipped so that its opening faces down; as drawn it is stylistic set 1
+G['het.ss01'] = G['het']; b, (hx, hy) = G['het']; q = Path()
 from fontTools.pens.transformPen import TransformPen
-b.draw(TransformPen(q.getPen(), (1, 0, 0, -1, 0, H))); G['het.ss01'] = (q, (hx, H-hy))
+b.draw(TransformPen(q.getPen(), (1, 0, 0, -1, 0, H))); G['het'] = (q, (hx, H-hy))
 
 # final forms - not in the notebook, assembled from the notebook's own arms
 DESC = -220
@@ -172,12 +172,12 @@ def build(style):
     fb.setupCharacterMap({ord(c): n for c, n in CMAP.items()}); fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics({n: (adv[n], fb.font['glyf'][n].xMin if glyphs[n].numberOfContours else 0) for n in glyphs})
     fb.setupHorizontalHeader(ascent=930, descent=-300)
-    fb.setupNameTable(dict(familyName=fam, styleName='Regular', uniqueFontIdentifier=ps+';1.000', fullName=fam, psName=ps, version='Version 1.000'))
+    fb.setupNameTable(dict(familyName=fam, styleName='Regular', uniqueFontIdentifier=ps+';1.001', fullName=fam, psName=ps, version='Version 1.001'))
     fb.setupOS2(sTypoAscender=930, sTypoDescender=-300, sTypoLineGap=0, usWinAscent=930, usWinDescent=300, sxHeight=H, sCapHeight=H,
                 usWeightClass=400, achVendID='NONE', fsSelection=0x40 | 0x80, ulUnicodeRange1=1 << 11, ulCodePageRange1=1 << 5, version=4)
     fb.setupPost()
     addOpenTypeFeaturesFromString(fb.font, '''languagesystem DFLT dflt; languagesystem hebr dflt;
-      feature ss01 { featureNames { name "Het opening downwards"; }; sub het by het.ss01; } ss01;''')
+      feature ss01 { featureNames { name "Het as drawn (opening upwards)"; }; sub het by het.ss01; } ss01;''')
     os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, f'Tzir{style}'); fb.save(f+'.ttf')
     w = TTFont(f+'.ttf'); w.flavor = 'woff2'; w.save(f+'.woff2'); print(fam, len(glyphs), 'glyphs')
 

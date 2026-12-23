@@ -7,6 +7,7 @@ Hebrew typeface traced from hand-drawn notebook letters: arms joined by a round 
 - `sources/letters.py` – digitised drawings · `sources/build.py` – rebuilds the fonts
 
 Contains א–ת, final forms, basic punctuation. Final forms and punctuation were not in the
-notebook; they are derived from the drawn arms. Stylistic set `ss01` turns ח to open downwards.
+notebook; they are derived from the drawn arms. The drawn ח opened upwards; it is flipped here, and stylistic set
+`ss01` gives the original.
 
 Build: `pip install fonttools skia-pathops brotli && python3 sources/build.py`
