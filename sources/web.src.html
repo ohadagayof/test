@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
-<title>כותבים בציר</title>
-<meta name="claude:search" content="A Hebrew text-to-image maker for the hand-drawn Tzir font. A person types text, picks the solid or outlined style, colours, a photo background and a shape such as story, square or sticker, and saves a PNG. Bold yellow page with black controls and a live preview. Also: font tester, lettering generator, sticker maker.">
+<title>כותבים בעין</title>
+<meta name="claude:search" content="A Hebrew text-to-image maker for the Ayin font, straight letters with an eye in each one. A person types text, picks the solid or outlined style, colours, a photo background and a shape such as story, square or sticker, and saves a PNG. Bold yellow page with black controls and a live preview. Also: font tester, lettering generator, sticker maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&display=swap">
 <style>
-@font-face{font-family:"Tzir Line";src:url(data:font/woff2;base64,@@LINE@@) format("woff2")}
-@font-face{font-family:"Tzir Solid";src:url(data:font/woff2;base64,@@SOLID@@) format("woff2")}
+@font-face{font-family:"Ayin Line";src:url(data:font/woff2;base64,@@LINE@@) format("woff2")}
+@font-face{font-family:"Ayin Solid";src:url(data:font/woff2;base64,@@SOLID@@) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1b1806);--ink:light-dark(#141206,#ffe06a);--field:light-dark(#fff,#2c270c);--stage:light-dark(#f0be00,#0f0d03)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -17,7 +17,7 @@ main{max-width:1160px;margin:auto;display:grid}
 .stage img{max-width:100%;max-height:calc(46vh - 24px);max-height:calc(46svh - 24px);display:block}
 .stage img.clear{background:repeating-conic-gradient(#bbb 0 25%,#eee 0 50%) 0 0/20px 20px}
 form{padding:18px 16px 110px;display:grid;gap:18px}
-h1{font:400 clamp(27px,8vw,38px)/1.15 "Tzir Solid",Rubik,sans-serif;margin:0}
+h1{font:400 clamp(27px,8vw,38px)/1.15 "Ayin Solid",Rubik,sans-serif;margin:0}
 fieldset{border:0;margin:0;padding:0}legend,.lab{font-weight:600;padding:0;margin-bottom:6px;display:block}
 textarea{width:100%;font:inherit;font-size:18px;color:inherit;background:var(--field);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;resize:vertical;display:block}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -25,7 +25,7 @@ textarea{width:100%;font:inherit;font-size:18px;color:inherit;background:var(--f
 .row input[type=radio],.file input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
 .row label:has(:checked){background:var(--ink);color:var(--bg)}
 .row label:has(:focus-visible),button:focus-visible,.file:has(:focus-visible),textarea:focus-visible,input:focus-visible{outline:3px solid #1f3dff;outline-offset:2px}
-.sw button{width:48px;height:48px;padding:0;font:400 26px/1 "Tzir Solid"}
+.sw button{width:48px;height:48px;padding:0;font:400 26px/1 "Ayin Solid"}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .pick{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:12px}.pick label{display:flex;align-items:center;gap:8px;min-height:44px}
 input[type=color]{width:52px;height:44px;padding:2px;border:2px solid var(--ink);border-radius:10px;background:none}
@@ -47,7 +47,7 @@ p{margin:0;font-size:15px}
 <div class="pick"><label>אותיות <input type="color" id="ink"></label><label id="bgl">רקע <input type="color" id="bg"></label></div></fieldset>
 <div id="ph"><span class="lab">תמונת רקע</span><div class="row"><span class="file"><span id="fl">בחירת תמונה</span><input type="file" id="photo" accept="image/*" aria-label="בחירת תמונת רקע"></span><button type="button" id="nophoto" hidden>הסרת התמונה</button></div></div>
 <div><label class="lab" for="size">גודל האותיות</label><input type="range" id="size" min="30" max="100"></div>
-<p id="miss" hidden>ספרות, אנגלית וניקוד אינם קיימים בפונט, ולכן יופיעו באותיות רגילות.</p>
+<p id="miss" hidden>אנגלית וניקוד אינם קיימים בפונט, ולכן יופיעו באותיות רגילות.</p>
 <div class="save"><button type="button" id="save">שמירת התמונה</button><p id="msg" role="status"></p></div>
 </form></main>
 <script>
@@ -77,7 +77,7 @@ function draw(){
   const [,W,H]=shapes[s.shape],st=s.shape==='sticker',c=document.createElement('canvas'),x=c.getContext('2d');
   c.width=W;c.height=H;
   const text=s.text.trim()||'א',pad=st?20:W*.08,w=W-2*pad,h=H-2*pad;
-  const font=z=>{x.font=`${z}px "Tzir ${s.style}",Arial,sans-serif`;x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic'};
+  const font=z=>{x.font=`${z}px "Ayin ${s.style}",Arial,sans-serif`;x.direction='rtl';x.textAlign='center';x.textBaseline='alphabetic'};
   let lo=10,hi=900,L;
   while(hi-lo>1){const m=(lo+hi)>>1;font(m);L=wrap(x,text,w);
     L.length*m*1.25<=h&&L.every(l=>x.measureText(l).width<=w)?lo=m:hi=m}
@@ -102,7 +102,7 @@ function show(){
   $('ink').value=s.ink;$('bg').value=s.bg;$('size').value=s.size;
   const st=s.shape==='sticker';
   $('bgl').hidden=st||!!photo;$('ph').hidden=st;$('nophoto').hidden=!photo;$('fl').textContent=photo?'החלפת תמונה':'בחירת תמונה';
-  $('miss').hidden=!/[0-9a-z\u0591-\u05bd\u05bf-\u05c7]/i.test(s.text);
+  $('miss').hidden=!/[a-z\u0591-\u05bd\u05bf-\u05c7]/i.test(s.text);
   $('sw').querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',pairs[n][0]===s.ink&&pairs[n][1]===s.bg));
   $('msg').textContent='';
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
@@ -126,14 +126,14 @@ $('nophoto').addEventListener('click',()=>{photo=null;show()});
 const hold='לחיצה ארוכה על התמונה למעלה, ואז "הורדת תמונה" או "שיתוף תמונה".';
 $('save').addEventListener('click',async()=>{
   if(!dl||!blob){$('msg').textContent=hold;return}
-  try{await dl.save({filename:'tzir.png',data:blob});$('msg').textContent='אם לא מופיעה בקשת אישור, התמונה בתיקיית ההורדות.'}
+  try{await dl.save({filename:'ayin.png',data:blob});$('msg').textContent='אם לא מופיעה בקשת אישור, התמונה בתיקיית ההורדות.'}
   catch(e){$('msg').textContent=e?.code==='declined'?'התמונה לא נשמרה.':'השמירה לא עובדת כאן. אפשר לפתוח את הדף ב־Chrome, או: '+hold}
 });
 async function start(d){
   if(d&&d.s)s={...s,...d.s};else try{s={...s,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
   if(!styles[s.style])s.style='Solid';if(!shapes[s.shape])s.shape='square';
   $('text').value=s.text;
-  await Promise.all(['Line','Solid'].map(n=>document.fonts.load(`40px "Tzir ${n}"`,'א'))).catch(()=>{});
+  await Promise.all(['Line','Solid'].map(n=>document.fonts.load(`40px "Ayin ${n}"`,'א'))).catch(()=>{});
   show();
 }
 const hot=window.claude?.hot;

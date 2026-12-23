@@ -154,7 +154,7 @@ CMAP = dict(zip('אבגדהוזחטיךכלםמןנסעףפץצקרשת', 'alef 
 CMAP.update({'.': 'period', ',': 'comma', ':': 'colon', ';': 'semicolon', '!': 'exclam', '?': 'question', '-': 'hyphen', '־': 'maqaf', '–': 'endash',
  "'": 'quotesingle', '׳': 'quotesingle', '’': 'quotesingle', '"': 'quotedbl', '״': 'quotedbl', '”': 'quotedbl', '“': 'quotedbl', '(': 'parenleft', ')': 'parenright', ' ': 'space', '\u00a0': 'space'})
 
-def build(style):
+def build(style, family='Tzir', G=G, P=P, render=render, SB=SB, ver='1.001'):
     glyphs, adv = {}, {}
     def add(n, p):
         p = Path(p); p.convertConicsToQuads(); p.simplify(fix_winding=True, clockwise=True)
@@ -167,18 +167,18 @@ def build(style):
     glyphs['space'] = TTGlyphPen(None).glyph(); adv['space'] = 270
     for n, (b, h) in G.items(): add(n, render(style, b, h))
     for n, (b, d) in P.items(): add(n, render(style, b, dots=d))
-    fam = 'Tzir '+style; ps = 'Tzir'+style+'-Regular'
+    fam = family+' '+style; ps = family+style+'-Regular'
     fb = FontBuilder(1000, isTTF=True); fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap({ord(c): n for c, n in CMAP.items()}); fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics({n: (adv[n], fb.font['glyf'][n].xMin if glyphs[n].numberOfContours else 0) for n in glyphs})
     fb.setupHorizontalHeader(ascent=930, descent=-300)
-    fb.setupNameTable(dict(familyName=fam, styleName='Regular', uniqueFontIdentifier=ps+';1.001', fullName=fam, psName=ps, version='Version 1.001'))
+    fb.setupNameTable(dict(familyName=fam, styleName='Regular', uniqueFontIdentifier=ps+';'+ver, fullName=fam, psName=ps, version='Version '+ver))
     fb.setupOS2(sTypoAscender=930, sTypoDescender=-300, sTypoLineGap=0, usWinAscent=930, usWinDescent=300, sxHeight=H, sCapHeight=H,
                 usWeightClass=400, achVendID='NONE', fsSelection=0x40 | 0x80, ulUnicodeRange1=1 << 11, ulCodePageRange1=1 << 5, version=4)
     fb.setupPost()
-    addOpenTypeFeaturesFromString(fb.font, '''languagesystem DFLT dflt; languagesystem hebr dflt;
+    if 'het.ss01' in glyphs: addOpenTypeFeaturesFromString(fb.font, '''languagesystem DFLT dflt; languagesystem hebr dflt;
       feature ss01 { featureNames { name "Het as drawn (opening upwards)"; }; sub het by het.ss01; } ss01;''')
-    os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, f'Tzir{style}'); fb.save(f+'.ttf')
+    os.makedirs(OUT, exist_ok=True); f = os.path.join(OUT, family+style); fb.save(f+'.ttf')
     w = TTFont(f+'.ttf'); w.flavor = 'woff2'; w.save(f+'.woff2'); print(fam, len(glyphs), 'glyphs')
 
 if __name__ == '__main__':
