@@ -1,0 +1,12 @@
+# Tzir (ציר)
+
+Hebrew typeface traced from hand-drawn notebook letters: arms joined by a round hub.
+
+- `fonts/TzirLine.ttf` – outlined, as drawn · `fonts/TzirSolid.ttf` – filled (`.woff2` versions for web)
+- `specimen.png` – overview
+- `sources/letters.py` – digitised drawings · `sources/build.py` – rebuilds the fonts
+
+Contains א–ת, final forms, basic punctuation. Final forms and punctuation were not in the
+notebook; they are derived from the drawn arms. Stylistic set `ss01` turns ח to open downwards.
+
+Build: `pip install fonttools skia-pathops brotli && python3 sources/build.py`
